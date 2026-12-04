@@ -131,6 +131,26 @@ footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font
   .exam-box .btn{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 3D-просмотр в окне */
+.win{width:min(1180px,100%)}
+.win-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.v3d{position:sticky;top:64px;height:calc(94vh - 120px);min-height:360px;margin:14px 0 14px 16px;border-radius:20px;overflow:hidden;background:#E9E3D6;border:1px solid var(--line)}
+.v3d canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.v3d canvas:active{cursor:grabbing}
+.hs-layer{position:absolute;inset:0;pointer-events:none}
+.hs{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;border:3px solid #fff;background:var(--red);color:#fff;font-weight:900;font-size:16px;cursor:pointer;pointer-events:auto;box-shadow:0 4px 12px rgba(0,0,0,.35);animation:hsp 1.6s ease-in-out infinite}
+.hs.on{background:var(--yellow);color:var(--ink)}
+@keyframes hsp{50%{box-shadow:0 0 0 8px rgba(198,40,40,.25),0 4px 12px rgba(0,0,0,.35)}}
+.v3d-cap{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(30,30,30,.86);color:#fff;border-radius:14px;padding:10px 12px;font-size:14px;display:grid;gap:2px}
+.v3d-cap b{color:var(--yellow)}
+.no-3d .win{width:min(860px,100%)}
+.no-3d .win-grid{grid-template-columns:1fr}
+.no-3d .v3d{display:none}
+.tag3d{display:inline-block;background:var(--ink);color:var(--yellow);font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px;vertical-align:3px;margin-left:6px}
+@media (max-width:760px){
+  .win-grid{grid-template-columns:1fr}
+  .v3d{position:relative;top:0;height:42vh;min-height:260px;margin:10px 10px 0}
+}
 </style>
 </head>
 <body>
@@ -146,8 +166,8 @@ footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font
 <main>
   <section class="hero">
     <div>
-      <h2>Алдымен <mark>қауіпсіздік</mark>, содан кейін — жұмыс</h2>
-      <p>Құралды таңдаңыз: ережелерді оқып, қорғаныс құралдарын киіп, қауіпті әрекетті анықтап, жағдаяттық тапсырманы шешіңіз. Соңында қорытынды тест бар.</p>
+      <h2>Алдымен <mark>қауіпсіздік</mark>, содан кейін — жұмыс<span class="tag3d">3D</span></h2>
+      <p>Құралды таңдаңыз: 3D моделін айналдырып, қауіпті аймақтарды («!») қараңыз, ережелерді оқып, қорғаныс құралдарын киіп, қауіпті әрекетті анықтап, жағдаяттық тапсырманы шешіңіз. Соңында қорытынды тест бар.</p>
       <div class="row"><a class="btn y" href="#tools">Құралды таңдау ↓</a><button class="btn ghost" type="button" id="examBtn2">Қорытынды тест</button></div>
     </div>
     <div class="how">
@@ -179,7 +199,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font
   <div class="win" role="dialog" aria-modal="true" aria-labelledby="winTitle">
     <div class="win-h"><div class="ico" id="winIco"></div><div><b id="winTitle"></b><small id="winSub"></small></div><button class="x" type="button" id="close" aria-label="Жабу">×</button></div>
     <div class="steps" id="steps"></div>
-    <div class="body" id="body"></div>
+    <div class="win-grid"><div class="v3d" id="v3d"><canvas aria-label="Құралдың 3D моделі: айналдыру үшін тартыңыз"></canvas><div class="hs-layer"></div><div class="v3d-cap"></div></div><div class="body" id="body"></div></div>
   </div>
 </div>
 
@@ -341,16 +361,19 @@ function stepsBar(names, cur) { $('#steps').innerHTML = names.map((n, i) => `<sp
 const top0 = () => { $('.win').scrollTop = 0; };
 
 // ---------- Прохождение одного устройства ----------
-let T, R;
+let T, R, MODE = 'tool';
 function openTool(id) {
   T = TOOLS.find(t => t.id === id);
-  R = { stage: 0, ppeErr: 0, sortErr: 0, sitTry: 0, hasPpe: T.ppe.req.length + T.ppe.forb.length > 0 };
+  R = { stage: 0, ppeErr: 0, sortErr: 0, sitTry: 0, hasPpe: T.ppe.req.length + T.ppe.forb.length > 0 }; MODE = "tool";
   showWin(ICON[T.id], T.kk, T.ru);
   render();
 }
 const STAGES = ['Танысу', 'ЖҚҚ', 'Қауіпсіз / қауіпті', 'Жағдаят', 'Нәтиже'];
+function sync3d() { if (!window.V3) return; if (MODE === 'tool') { if (R.stage === 1 && R.hasPpe) { if (!R.man) { V3.mannequin(); R.man = true; } } else { R.man = false; V3.show(T.id); } } else if (E && E.qs[E.i]) V3.show(E.qs[E.i].t.id); }
+addEventListener('v3-ready', () => { if (!sim.hidden) { if (R) R.man = false; sync3d(); } });
+const wear = s => window.V3 && V3.wear(s), pulse = ok => window.V3 && V3.pulse(ok);
 function render() {
-  stepsBar(STAGES, R.stage); top0();
+  stepsBar(STAGES, R.stage); top0(); sync3d();
   if (R.stage === 0) {
     body.innerHTML = `<div class="info"><div class="big">${ICON[T.id]}</div><div><h4>${T.kk}</h4><p class="lead"><b>Не үшін қажет:</b> ${T.use}</p></div></div>
       <p class="danger">${WARN}<span>Негізгі қауіп: ${T.danger}</span></p>
@@ -367,7 +390,7 @@ function render() {
       <div class="ppe">${PPE.map(p => `<button type="button" data-p="${p.id}" aria-pressed="false">${PPE_ICON[p.id]}${p.name}</button>`).join('')}</div>
       <div id="fb"></div><button class="btn y" type="button" id="chk">Тексеру</button>`;
     body.querySelectorAll('.ppe button').forEach(b => b.addEventListener('click', () => {
-      if (R.ppeDone) return; const id = b.dataset.p; sel.has(id) ? sel.delete(id) : sel.add(id); b.setAttribute('aria-pressed', sel.has(id));
+      if (R.ppeDone) return; const id = b.dataset.p; sel.has(id) ? sel.delete(id) : sel.add(id); b.setAttribute('aria-pressed', sel.has(id)); wear([...sel]);
     }));
     $('#chk').addEventListener('click', () => {
       if (R.ppeDone) { R.stage = 2; render(); return; }
@@ -376,10 +399,10 @@ function render() {
       if (err && !R.ppeRetry) {
         R.ppeErr += err; R.ppeRetry = true;
         const msg = [...miss.map(m => `Ұмытып кеттің: <b>${PPE.find(p => p.id === m).name}</b>.`), ...forb.map(f => `<b>${PPE.find(p => p.id === f).name}</b> — ${PPE_WHY.gloves_forb}`)].join(' ');
-        $('#fb').innerHTML = `<p class="fb err">${msg} Түзетіп, қайта тексеріңіз.</p>`; body.querySelector('.ppe').classList.add('flash-bad'); return;
+        $('#fb').innerHTML = `<p class="fb err">${msg} Түзетіп, қайта тексеріңіз.</p>`; body.querySelector('.ppe').classList.add('flash-bad'); pulse(false); return;
       }
       if (err) R.ppeErr += err;
-      R.ppeDone = true;
+      R.ppeDone = true; wear(T.ppe.req); pulse(!err);
       body.querySelectorAll('.ppe button').forEach(b => { const id = b.dataset.p; if (T.ppe.req.includes(id)) b.classList.add('ok'); else if (T.ppe.forb.includes(id)) b.classList.add('bad'); });
       const why = [...T.ppe.req.map(id => `<b>${PPE.find(p => p.id === id).name}</b> — ${PPE_WHY[id]}`), ...T.ppe.forb.map(() => `<b>Қолғап</b> — ${PPE_WHY.gloves_forb}`)].join('<br>');
       $('#fb').innerHTML = `<p class="fb ${err ? 'info' : 'ok'}">${err ? 'Дұрыс жиынтық жасылмен белгіленді.' : 'Дұрыс! Жұмысқа дайынсың.'}<br>${why}</p>`;
@@ -404,7 +427,7 @@ function render() {
         st.classList.add(ok ? 'right' : 'wrong');
         st.insertAdjacentHTML('beforeend', `<p class="why">${ok ? '✓ Дұрыс.' : `✗ Бұл әрекет — ${it[1] ? 'қауіпсіз' : 'қауіпті'}.`} ${it[2]}</p>`);
       });
-      R.sortErr = err; R.sortDone = true;
+      R.sortErr = err; R.sortDone = true; pulse(!err);
       $('#fb').innerHTML = `<p class="fb ${err ? 'err' : 'ok'}">${err ? `Қате саны: ${err}. Түсіндірмелерді оқыңыз.` : 'Барлығы дұрыс!'}</p>`;
       $('#chk').textContent = 'Келесі →';
     });
@@ -415,7 +438,7 @@ function render() {
     body.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
       if (R.sitDone) return; R.sitTry++;
       const o = opts[b.dataset.i];
-      if (!o[1]) { b.classList.add('bad'); $('#fb').innerHTML = '<p class="fb err">Бұл қауіпті шешім. Тағы ойланыңыз.</p>'; return; }
+      if (!o[1]) { b.classList.add('bad'); pulse(false); $('#fb').innerHTML = '<p class="fb err">Бұл қауіпті шешім. Тағы ойланыңыз.</p>'; return; }
       b.classList.add('good'); R.sitDone = true;
       $('#fb').innerHTML = `<p class="fb ok">Дұрыс! ${T.sit.why}</p><button class="btn y" type="button" id="next">Нәтижені көру →</button>`;
       $('#next').addEventListener('click', () => { R.stage = 4; render(); });
@@ -439,11 +462,11 @@ function render() {
 }
 
 // ---------- Итоговый тест ----------
-let E;
+let E = null;
 function startExam() {
   const st = shuffle(TOOLS).slice(0, 6).map(t => { const it = t.items[Math.floor(Math.random() * t.items.length)]; return { kind: 'st', t, it }; });
   const si = shuffle(TOOLS.filter(t => !st.slice(0, 2).some(x => x.t === t))).slice(0, 4).map(t => ({ kind: 'sit', t, opts: shuffle(t.sit.opts) }));
-  E = { qs: shuffle([...st, ...si]), i: 0, score: 0 };
+  E = { qs: shuffle([...st, ...si]), i: 0, score: 0 }; MODE = 'exam';
   showWin(WARN, 'Қорытынды тест', '10 сұрақ · әр дұрыс жауап — 1 ұпай');
   renderExam();
 }
@@ -456,9 +479,10 @@ function renderExam() {
       <div class="row"><button class="btn y" type="button" id="re">Тестті қайталау</button><button class="btn ghost" type="button" id="cl">Құралдарға оралу</button></div>`;
     $('#re').addEventListener('click', startExam); $('#cl').addEventListener('click', closeWin); return;
   }
+  sync3d();
   const q = E.qs[E.i], n = `<p class="qn">${E.i + 1}-сұрақ / 10 · ${q.t.kk}</p>`;
   const done = (ok, why) => {
-    if (ok) E.score++;
+    if (ok) E.score++; pulse(ok);
     $('#fb').innerHTML = `<p class="fb ${ok ? 'ok' : 'err'}">${ok ? 'Дұрыс!' : 'Қате.'} ${why}</p><button class="btn y" type="button" id="nq">${E.i + 1 < E.qs.length ? 'Келесі сұрақ →' : 'Нәтиже →'}</button>`;
     $('#nq').addEventListener('click', () => { E.i++; renderExam(); });
   };
@@ -487,5 +511,6 @@ $('#examBtn2').addEventListener('click', startExam);
 
 renderGrid();
 </script>
+<script type="module" src="view3d.js?v=1"></script>
 </body>
 </html>
