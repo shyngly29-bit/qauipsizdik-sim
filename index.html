@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Құрал-жабдықпен қауіпсіз жұмыс · симулятор</title>
+<meta name="description" content="Көркем еңбек сабағына арналған симулятор: 13 құрал-жабдықпен қауіпсіз жұмыс ережелері, жеке қорғаныс құралдары, жағдаяттық тапсырмалар және тест.">
+<style>
+/* Тема «мастерская»: графит, сигнальный жёлтый, бумага. Шрифты системные — работает офлайн */
+:root{--ink:#1E1E1E;--paper:#F4F1EA;--card:#FFFFFF;--yellow:#FFC72C;--yellow2:#FFE08A;--green:#2E7D32;--green2:#E3F1E4;--red:#C62828;--red2:#FBE5E5;--mute:#5E5A52;--line:rgba(30,30,30,.12);--r:18px;
+--font:"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #1565C0;outline-offset:3px;border-radius:8px}
+.stripe{height:12px;background:repeating-linear-gradient(-45deg,var(--yellow) 0 18px,var(--ink) 18px 36px)}
+header.top{background:var(--ink);color:#fff}
+.top-in{max-width:1180px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--yellow);display:grid;place-items:center;flex:none}
+.top h1{font-size:18px;margin:0;line-height:1.2}
+.top small{display:block;color:#BDB7AA;font-weight:400;font-size:13px}
+.prog{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:#E8E4DA}
+.prog .bar{width:150px;height:10px;border-radius:99px;background:#3A3A3A;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:var(--yellow);transition:width .4s}
+main{max-width:1180px;margin:0 auto;padding:26px 20px 60px}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center;margin-bottom:26px}
+.hero h2{font-size:clamp(30px,4.4vw,52px);line-height:1.05;margin:0 0 12px;letter-spacing:-.01em}
+.hero h2 mark{background:var(--yellow);padding:0 .15em;border-radius:6px}
+.hero p{font-size:18px;color:#3A3732;margin:0 0 18px;max-width:56ch}
+.how{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.how b{display:block;margin-bottom:8px}
+.how ol{margin:0;padding-left:20px}
+.how li{margin:4px 0}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:14px;padding:13px 20px;font-weight:700;cursor:pointer;background:var(--ink);color:#fff;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px -8px rgba(0,0,0,.5)}
+.btn.y{background:var(--yellow);color:var(--ink)}
+.btn.ghost{background:transparent;border:2px solid var(--ink);color:var(--ink)}
+.btn[disabled]{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sec-h{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:8px 0 14px;flex-wrap:wrap}
+.sec-h h3{margin:0;font-size:24px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;font-weight:600;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.tool{position:relative;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:16px;cursor:pointer;display:grid;gap:8px;transition:transform .18s,border-color .18s,box-shadow .18s}
+.tool:hover{transform:translateY(-3px);border-color:var(--ink);box-shadow:0 12px 24px -14px rgba(0,0,0,.45)}
+.tool .ico{width:72px;height:72px;border-radius:16px;background:var(--yellow2);display:grid;place-items:center}
+.tool .ico svg{width:56px;height:56px}
+.tool b{font-size:17px;line-height:1.25}
+.tool small{color:var(--mute);font-size:13px}
+.tool .lvl{font-size:12px;font-weight:700;color:var(--mute)}
+.badge{position:absolute;top:12px;right:12px;font-size:12px;font-weight:800;border-radius:99px;padding:4px 10px;background:var(--green2);color:var(--green)}
+.badge.mid{background:#FFF3D1;color:#8A5A00}
+.badge.low{background:var(--red2);color:var(--red)}
+.exam-box{margin-top:28px;background:var(--ink);color:#fff;border-radius:22px;padding:24px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.exam-box h3{margin:0 0 4px;font-size:22px}
+.exam-box p{margin:0;color:#CFC9BC}
+.exam-box .btn{margin-left:auto}
+.hist{margin-top:10px;font-size:14px;color:var(--mute)}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font-size:13px}
+
+/* Окно симулятора */
+.sim{position:fixed;inset:0;z-index:30;background:rgba(20,20,20,.55);display:grid;place-items:center;padding:14px}
+.sim[hidden]{display:none}
+.win{width:min(860px,100%);max-height:94vh;overflow:auto;background:var(--paper);border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.4);animation:pop .25s ease-out}
+@keyframes pop{from{transform:translateY(16px) scale(.98);opacity:0}}
+.win-h{position:sticky;top:0;z-index:2;background:var(--ink);color:#fff;display:flex;align-items:center;gap:12px;padding:12px 16px}
+.win-h .ico{width:44px;height:44px;border-radius:12px;background:var(--yellow);display:grid;place-items:center;flex:none}
+.win-h .ico svg{width:34px;height:34px}
+.win-h b{font-size:17px;line-height:1.2}
+.win-h small{display:block;color:#BDB7AA;font-size:12px}
+.x{margin-left:auto;width:40px;height:40px;border-radius:12px;border:0;background:#333;color:#fff;font-size:22px;cursor:pointer}
+.steps{display:flex;gap:6px;padding:12px 16px 0;flex-wrap:wrap}
+.steps span{font-size:12px;font-weight:700;border-radius:99px;padding:5px 11px;background:#E6E1D6;color:var(--mute)}
+.steps span.on{background:var(--yellow);color:var(--ink)}
+.steps span.done{background:var(--green2);color:var(--green)}
+.body{padding:16px 18px 22px}
+.body h4{font-size:21px;margin:4px 0 10px}
+.lead{font-size:16px;color:#3A3732}
+.info{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.info .big{width:110px;height:110px;border-radius:20px;background:var(--yellow2);display:grid;place-items:center}
+.info .big svg{width:90px;height:90px}
+.danger{display:flex;gap:10px;align-items:flex-start;background:var(--red2);color:#7A1414;border-radius:14px;padding:12px 14px;margin:0 0 14px;font-weight:600}
+.rules{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px;counter-reset:r}
+.rules li{counter-increment:r;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 48px;position:relative}
+.rules li::before{content:counter(r);position:absolute;left:12px;top:9px;width:26px;height:26px;border-radius:8px;background:var(--yellow);font-weight:800;display:grid;place-items:center;font-size:14px}
+.ppe{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:10px 0 14px}
+.ppe button{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:12px 8px;cursor:pointer;display:grid;justify-items:center;gap:6px;font-weight:700;font-size:14px;text-align:center;transition:border-color .15s,background .15s}
+.ppe button svg{width:46px;height:46px}
+.ppe button[aria-pressed="true"]{border-color:var(--ink);background:var(--yellow2)}
+.ppe button.ok{border-color:var(--green);background:var(--green2)}
+.ppe button.bad{border-color:var(--red);background:var(--red2)}
+.sort{display:grid;gap:10px;margin:10px 0 14px}
+.st{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:10px}
+.st p{margin:0;font-weight:600}
+.st .row button{flex:1;min-width:120px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 10px;font-weight:700;cursor:pointer}
+.st .row button.sel-safe{border-color:var(--green);background:var(--green2);color:var(--green)}
+.st .row button.sel-bad{border-color:var(--red);background:var(--red2);color:var(--red)}
+.st.right{border-color:var(--green)}
+.st.wrong{border-color:var(--red);animation:shake .35s}
+.st .why{font-size:14px;color:var(--mute);font-weight:400}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.opts{display:grid;gap:10px;margin:10px 0 14px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;font-weight:600;cursor:pointer}
+.opt:hover{border-color:var(--ink)}
+.opt.good{border-color:var(--green);background:var(--green2)}
+.opt.bad{border-color:var(--red);background:var(--red2);animation:shake .35s}
+.fb{border-radius:14px;padding:12px 14px;margin:0 0 12px;font-weight:600}
+.fb.ok{background:var(--green2);color:#1B5E20}
+.fb.err{background:var(--red2);color:#8E1B1B}
+.fb.info{background:#FFF3D1;color:#5C3D00}
+.scene{background:var(--ink);color:#fff;border-radius:18px;padding:16px;margin:0 0 12px;display:flex;gap:14px;align-items:center}
+.scene .warn{flex:none;width:52px;height:52px;border-radius:14px;background:var(--yellow);display:grid;place-items:center}
+.score{display:flex;align-items:baseline;gap:12px;margin:4px 0 12px}
+.score strong{font-size:58px;line-height:1}
+.desc{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
+.desc li{display:flex;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.flash-ok{animation:fok .6s}.flash-bad{animation:fbad .6s}
+@keyframes fok{30%{box-shadow:0 0 0 6px rgba(46,125,50,.35)}}
+@keyframes fbad{30%{box-shadow:0 0 0 6px rgba(198,40,40,.35)}}
+.qn{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:6px}
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr}
+  .prog{margin-left:0;width:100%}.prog .bar{flex:1}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .tool{padding:12px}.tool .ico{width:56px;height:56px}.tool .ico svg{width:44px;height:44px}.tool b{font-size:15px}
+  .info{grid-template-columns:1fr}.info .big{width:84px;height:84px}.info .big svg{width:68px;height:68px}
+  .sim{padding:0}.win{max-height:100vh;height:100%;border-radius:0}
+  .exam-box .btn{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stripe" aria-hidden="true"></div>
+<header class="top">
+  <div class="top-in">
+    <div class="logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5 4 9 9 10 5-1 9-5 9-10V6z" fill="#1E1E1E"/><path d="m8 12 3 3 5-6" stroke="#FFC72C" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1>Құрал-жабдықпен қауіпсіз жұмыс<small>Көркем еңбек · интерактивті симулятор</small></h1>
+    <div class="prog" aria-live="polite"><span id="progTxt">0 / 13 құрал</span><span class="bar"><i id="progBar"></i></span></div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <h2>Алдымен <mark>қауіпсіздік</mark>, содан кейін — жұмыс</h2>
+      <p>Құралды таңдаңыз: ережелерді оқып, қорғаныс құралдарын киіп, қауіпті әрекетті анықтап, жағдаяттық тапсырманы шешіңіз. Соңында қорытынды тест бар.</p>
+      <div class="row"><a class="btn y" href="#tools">Құралды таңдау ↓</a><button class="btn ghost" type="button" id="examBtn2">Қорытынды тест</button></div>
+    </div>
+    <div class="how">
+      <b>Әр құрал бойынша 4 кезең</b>
+      <ol><li>Құралмен танысу және ережелер</li><li>Жеке қорғаныс құралдарын (ЖҚҚ) таңдау</li><li>«Қауіпсіз» немесе «қауіпті» әрекетті анықтау</li><li>Жағдаяттық тапсырма</li></ol>
+    </div>
+  </section>
+
+  <div class="sec-h" id="tools">
+    <h3>13 құрал-жабдық</h3>
+    <div class="filters" role="group" aria-label="Сүзгі">
+      <button class="chip" type="button" data-f="all" aria-pressed="true">Барлығы</button>
+      <button class="chip" type="button" data-f="hand">Қол құралы</button>
+      <button class="chip" type="button" data-f="power">Электр құралы</button>
+      <button class="chip" type="button" data-f="machine">Білдек</button>
+      <button class="chip" type="button" data-f="sew">Тігін</button>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <section class="exam-box">
+    <div><h3>Қорытынды тест</h3><p>Барлық құрал бойынша кездейсоқ 10 сұрақ. Нәтиже осы браузерде сақталады.</p><div class="hist" id="examHist" style="color:#CFC9BC"></div></div>
+    <button class="btn y" type="button" id="examBtn">Тестті бастау</button>
+  </section>
+</main>
+<footer>Симулятор білім беру мақсатында жасалған және шеберханадағы мұғалімнің нұсқаулығын алмастырмайды. Нақты құралмен жұмыс тек мұғалімнің рұқсатымен және бақылауымен жүргізіледі.</footer>
+
+<div class="sim" id="sim" hidden>
+  <div class="win" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="win-h"><div class="ico" id="winIco"></div><div><b id="winTitle"></b><small id="winSub"></small></div><button class="x" type="button" id="close" aria-label="Жабу">×</button></div>
+    <div class="steps" id="steps"></div>
+    <div class="body" id="body"></div>
+  </div>
+</div>
+
+<script>
+// ---------- Иконки (простые SVG-пиктограммы) ----------
+const S = (p) => `<svg viewBox="0 0 64 64" fill="none" stroke="#1E1E1E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON = {
+  lathe: S('<rect x="4" y="44" width="56" height="8" rx="2" fill="#fff"/><rect x="6" y="22" width="14" height="22" rx="2" fill="#FFC72C"/><circle cx="24" cy="32" r="6" fill="#fff"/><rect x="30" y="29" width="18" height="6" fill="#D9A066"/><rect x="48" y="26" width="10" height="18" rx="2" fill="#FFC72C"/><path d="M12 52v6M52 52v6"/>'),
+  mill: S('<rect x="10" y="6" width="14" height="46" rx="2" fill="#FFC72C"/><rect x="24" y="10" width="24" height="10" rx="2" fill="#fff"/><path d="M40 20v10"/><rect x="36" y="30" width="8" height="8" fill="#9E9E9E"/><rect x="22" y="44" width="36" height="6" rx="1" fill="#fff"/><rect x="34" y="38" width="12" height="6" fill="#D9A066"/><path d="M6 58h52"/>'),
+  saw: S('<path d="M14 18h40l-4 26H18z" fill="#E0E0E0"/><path d="M18 44l2 4 2-4 2 4 2-4 2 4 2-4 2 4 2-4 2 4 2-4 2 4 2-4 2 4 2-4"/><path d="M6 14c0-4 4-6 8-6h4v16h-4c-4 0-8-2-8-6z" fill="#FFC72C"/>'),
+  hammer: S('<rect x="12" y="8" width="30" height="14" rx="3" fill="#9E9E9E"/><path d="M42 10c6 0 10 2 12 6"/><rect x="24" y="22" width="8" height="36" rx="3" fill="#FFC72C"/>'),
+  knife: S('<path d="M8 40l30-22 10 8-30 22z" fill="#FFC72C"/><path d="M38 18l12-8 6 6-8 10z" fill="#E0E0E0"/><path d="M42 16l6 6M46 13l6 6"/><circle cx="22" cy="38" r="2" fill="#1E1E1E"/>'),
+  drill: S('<path d="M10 18h30a6 6 0 0 1 6 6v4a6 6 0 0 1-6 6H24l-4 18h-10l4-18h-4z" fill="#FFC72C"/><rect x="46" y="21" width="6" height="10" fill="#9E9E9E"/><path d="M52 26h8"/><path d="M24 34l-2 8"/>'),
+  screw: S('<path d="M12 16h26a6 6 0 0 1 6 6v6a6 6 0 0 1-6 6H26l-3 12h-10l3-12h-4z" fill="#FFC72C"/><rect x="10" y="46" width="18" height="10" rx="2" fill="#1E1E1E"/><rect x="44" y="21" width="6" height="8" fill="#9E9E9E"/><path d="M50 25h10M56 22l4 3-4 3"/>'),
+  sewing: S('<path d="M8 50V20a8 8 0 0 1 8-8h32a6 6 0 0 1 6 6v8H20v24z" fill="#fff"/><rect x="4" y="50" width="56" height="8" rx="2" fill="#FFC72C"/><path d="M46 26v16"/><path d="M46 42v4"/><circle cx="50" cy="16" r="3" fill="#FFC72C"/>'),
+  needle: S('<path d="M10 54 50 14" stroke-width="3"/><ellipse cx="50" cy="14" rx="5" ry="2.4" transform="rotate(-45 50 14)" fill="#fff"/><path d="M50 14c8 6 4 18-6 20s-16 10-10 20" stroke="#C62828"/>'),
+  scissors: S('<circle cx="16" cy="44" r="8" fill="#FFC72C"/><circle cx="16" cy="20" r="8" fill="#FFC72C"/><path d="M22 38 56 14M22 26l34 24" stroke-width="3.2"/><circle cx="30" cy="32" r="2" fill="#1E1E1E"/>'),
+  press: S('<rect x="12" y="6" width="10" height="48" rx="2" fill="#FFC72C"/><rect x="18" y="10" width="30" height="12" rx="3" fill="#fff"/><path d="M38 22v6"/><rect x="34" y="28" width="8" height="6" fill="#9E9E9E"/><path d="M38 34v8"/><rect x="26" y="42" width="26" height="5" fill="#fff"/><path d="M6 58h50M12 54h28"/>'),
+  laser: S('<rect x="6" y="24" width="52" height="28" rx="3" fill="#fff"/><path d="M6 24l8-12h36l8 12" fill="#FFC72C"/><path d="M30 32v12" stroke="#C62828" stroke-width="3"/><rect x="16" y="44" width="32" height="4" fill="#D9A066"/><circle cx="50" cy="32" r="2.5" fill="#C62828"/>'),
+  glue: S('<path d="M8 20h30a6 6 0 0 1 6 6v2a6 6 0 0 1-6 6H24l-4 18h-10l4-18h-6z" fill="#FFC72C"/><path d="M44 24l10 2-10 4" fill="#9E9E9E"/><path d="M2 26h6" stroke="#90CAF9" stroke-width="5"/><path d="M56 30c0 3-2 5-2 8" stroke="#C62828"/>'),
+};
+const PPE_ICON = {
+  eyes: S('<path d="M6 28h52v6c0 6-4 10-10 10h-4c-4 0-6-4-8-8h-8c-2 4-4 8-8 8h-4C10 44 6 40 6 34z" fill="#90CAF9"/><path d="M6 28l-2-6M58 28l2-6"/>'),
+  apron: S('<path d="M22 8h20v10l10 6v32H12V24l10-6z" fill="#FFC72C"/><path d="M22 8c0 6 20 6 20 0"/><rect x="24" y="34" width="16" height="10" rx="2" fill="#fff"/>'),
+  cap: S('<path d="M10 38c0-14 10-24 22-24s22 10 22 24z" fill="#FFC72C"/><path d="M6 38h52"/><path d="M32 14v8"/>'),
+  gloves: S('<path d="M18 56V30l-4-12a3 3 0 0 1 6-2l4 10V10a3 3 0 0 1 6 0v14-16a3 3 0 0 1 6 0v16-12a3 3 0 0 1 6 0v18-8a3 3 0 0 1 6 0v18c0 8-6 18-14 18z" fill="#FFE08A"/>'),
+  thimble: S('<path d="M20 52V26c0-8 6-14 12-14s12 6 12 14v26z" fill="#BDBDBD"/><path d="M18 52h28"/><circle cx="28" cy="24" r="1.5" fill="#1E1E1E"/><circle cx="36" cy="24" r="1.5" fill="#1E1E1E"/><circle cx="32" cy="32" r="1.5" fill="#1E1E1E"/><circle cx="26" cy="38" r="1.5" fill="#1E1E1E"/><circle cx="38" cy="38" r="1.5" fill="#1E1E1E"/>'),
+};
+const WARN = '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22z" fill="#1E1E1E"/><path d="M12 9v5M12 17v.5" stroke="#FFC72C" stroke-width="2.4" stroke-linecap="round"/></svg>';
+
+// ---------- Средства защиты ----------
+const PPE = [
+  { id: 'eyes', name: 'Қорғаныс көзілдірігі' },
+  { id: 'apron', name: 'Алжапқыш (арнайы киім)' },
+  { id: 'cap', name: 'Бас киім, шашты жинау' },
+  { id: 'gloves', name: 'Қолғап' },
+  { id: 'thimble', name: 'Оймақ' },
+];
+const PPE_WHY = {
+  eyes: 'Көзді ұшқан жоңқадан, үгіндіден, сынықтан қорғайды.',
+  apron: 'Киімді ластанудан және ілініп кетуден қорғайды; жеңдер жиналуы керек.',
+  cap: 'Шаш айналатын бөлшекке немесе механизмге оралып қалмауы үшін.',
+  gloves_forb: 'Айналатын бөлшекке қолғап ілініп, қолды тартып кетуі мүмкін — бұл құралмен қолғап киюге болмайды.',
+  gloves: 'Қолды үйкелуден, ыстықтан немесе үшкір жиектен қорғайды.',
+  thimble: 'Инені итергенде саусақты тесіп алудан сақтайды.',
+};
+
+// ---------- Контент по 13 устройствам ----------
+const TOOLS = [
+ { id:'lathe', cat:'machine', kk:'Токарлық (жону) білдек', ru:'Токарный станок', use:'Айналатын дайындаманы кескішпен жонып, цилиндр пішінді бөлшек жасайды.', danger:'Айналатын патрон мен дайындама киімді, шашты, қолғапты тартып кетуі мүмкін; жоңқа көзге ұшады.',
+   rules:['Жұмысты тек мұғалімнің рұқсатымен бастау.','Дайындаманы патронда берік бекітіп, патрон кілтін міндетті түрде алу.','Жұмыс кезінде айналып тұрған бөлшекті ұстамау, өлшемеу.','Жоңқаны қолмен емес, щеткамен және тек білдек толық тоқтағанда тазалау.'],
+   ppe:{req:['eyes','apron','cap'],forb:['gloves']},
+   items:[['Патрон кілтін алғаннан кейін білдекті қосу',true,'Кілт қалып кетсе, айналғанда ұшып кетеді.'],['Айналып тұрған дайындаманы қолмен ұстап тексеру',false,'Қол мен киім ілініп кетуі мүмкін.'],['Қолғап киіп жұмыс істеу',false,'Қолғап айналатын бөлшекке оралады.'],['Жоңқаны білдек тоқтаған соң щеткамен тазалау',true,'Жоңқа өткір, қолды кеседі.']],
+   sit:{q:'Жону кезінде дайындама қатты дірілдей бастады. Не істейсің?',opts:[['Білдекті тоқтатып, мұғалімге хабарлаймын',true],['Дайындаманы қолыммен басып ұстап тұрамын',false],['Айналу жылдамдығын арттырамын',false]],why:'Діріл — дайындама нашар бекітілгенінің белгісі. Алдымен білдекті тоқтату керек.'} },
+ { id:'mill', cat:'machine', kk:'Фрезерлік (жонғылау) білдек', ru:'Фрезерный станок', use:'Айналатын фрезамен дайындаманың бетін, ойығын, пазын өңдейді.', danger:'Айналатын фреза саусақты жарақаттайды; ұшқан жоңқа көзге түседі.',
+   rules:['Дайындаманы тискіде немесе үстелде мықтап бекіту.','Қорғаныс экранын түсіріп, содан кейін ғана қосу.','Фреза айналып тұрғанда өлшемеу, жоңқаны алмау.','Жоңқаны аузыңмен үрлемеу — щетка қолдану.'],
+   ppe:{req:['eyes','apron','cap'],forb:['gloves']},
+   items:[['Қорғаныс экранын түсіріп жұмыс істеу',true,'Экран жоңқаны ұстап қалады.'],['Жоңқаны аузымен үрлеп тазалау',false,'Жоңқа көзге ұшады.'],['Фреза айналып тұрғанда бөлшекті өлшеу',false,'Қол фрезаға тиюі мүмкін.'],['Дайындаманы тискіге мықтап қысу',true,'Бекітілмеген бөлшек ұшып кетеді.']],
+   sit:{q:'Фреза дайындамаға кептеліп, білдек ызылдап тұр. Не істейсің?',opts:[['Білдекті сөндіріп, мұғалімге айтамын',true],['Дайындаманы қолмен тартып шығарамын',false],['Тағы күшпен беремін',false]],why:'Кептелгенде алдымен қуатты ажырату керек, қалғанын мұғалім шешеді.'} },
+ { id:'saw', cat:'hand', kk:'Ара', ru:'Пила', use:'Ағашты, фанераны белгіленген сызық бойынша кеседі.', danger:'Өткір тістер қолды кесуі мүмкін; үгінді көзге түседі.',
+   rules:['Дайындаманы қысқышпен немесе тискіде бекіту.','Қолды кесу сызығынан алыс ұстау.','Кесу соңында араны ақырын, қатты баспай жүргізу.','Араны тісін өзіңнен ары қаратып, арнайы орнына қою.'],
+   ppe:{req:['eyes','apron'],forb:[]},
+   items:[['Дайындаманы тізеге қойып кесу',false,'Ара тайып, аяқты жарақаттайды.'],['Дайындаманы қысқышпен бекіту',true,'Дайындама қозғалмайды.'],['Араны үстел шетіне тісін жоғары қаратып қалдыру',false,'Біреу ұстап алып кесіліп қалуы мүмкін.'],['Кесу соңында араны қатты баспау',true,'Бөлшек сынып, ара тайып кетпейді.']],
+   sit:{q:'Ара кесіктің ішінде қысылып қалды. Не істейсің?',opts:[['Тоқтап, араны ақырын артқа тартып шығарамын',true],['Күшпен итеремін',false],['Тістерін қолыммен босатамын',false]],why:'Күшпен тартқанда ара секіріп, қолды жарақаттайды.'} },
+ { id:'hammer', cat:'hand', kk:'Балға', ru:'Молоток', use:'Шеге қағуға, бөлшектерді біріктіруге арналған.', danger:'Сабынан ұшып кеткен бас немесе қате соққы саусақты жарақаттайды.',
+   rules:['Сабы берік, жарықсыз балғамен ғана жұмыс істеу.','Сапты ұшынан ұстау.','Шегені алдымен жеңіл соғып орнату, содан кейін саусақты алу.','Соққы бағытында адам болмауын тексеру.'],
+   ppe:{req:['eyes'],forb:[]},
+   items:[['Сабы босаған балғамен жұмыс істеу',false,'Басы ұшып кетуі мүмкін.'],['Шегені алдымен жеңіл соғып орнату',true,'Шеге бекиді, саусақ қауіпсіз.'],['Шегені саусақпен ұстап тұрып қатты соғу',false,'Саусаққа тиіп кетеді.'],['Балға сабын ұшынан ұстау',true,'Соққы дәл әрі жеңіл болады.']],
+   sit:{q:'Жұмыс кезінде балғаның басы сабынан шайқала бастады. Не істейсің?',opts:[['Жұмысты тоқтатып, балғаны мұғалімге беремін',true],['Абайлап жалғастырамын',false],['Сабын жерге соғып бекітемін',false]],why:'Бос бас кез келген соққыда ұшып кетуі мүмкін.'} },
+ { id:'knife', cat:'hand', kk:'Кеңсе пышағы', ru:'Канцелярский нож', use:'Қағазды, картонды, пленканы сызғыш бойымен кеседі.', danger:'Өте өткір жүз сырғып кетіп, саусақты кеседі.',
+   rules:['Кесу бағыты — өзіңнен ары.','Жүзді шамалы ғана шығару.','Металл сызғыш пен кесу төсенішін қолдану.','Жұмыс біткен соң жүзді ішіне жасыру.'],
+   ppe:{req:[],forb:[]},
+   items:[['Пышақты өзіңе қарай тарту',false,'Сырғыса, өзіңді кесесің.'],['Жұмыс біткенде жүзді ішіне жасыру',true,'Ешкім кездейсоқ кесіп алмайды.'],['Жүзді толық шығарып кесу',false,'Ұзын жүз сынып, ұшып кетеді.'],['Металл сызғышпен кесу',true,'Пышақ сызғышты кеспейді, сызық түзу болады.']],
+   sit:{q:'Жүздің ұшы мұқалып, кесуі нашарлады. Не істейсің?',opts:[['Ұшын арнайы тетікпен сындырып, сынығын қорапқа саламын',true],['Қаттырақ басып кесе беремін',false],['Сынығын үстелде қалдырамын',false]],why:'Мұқалған жүзге қатты басқанда ол тайып кетеді.'} },
+ { id:'drill', cat:'power', kk:'Электр бұрғы', ru:'Дрель', use:'Ағашта, металда, пластикте тесік бұрғылайды.', danger:'Айналатын бұрғы шашты, киімді, қолғапты орап алады; кептелгенде құрал бұрылып кетеді.',
+   rules:['Сымы мен ашасының бүтіндігін тексеру.','Бұрғыны патронда берік бекіту.','Дайындаманы қысқышпен бекіту, қолмен ұстамау.','Бұрғыны ауыстырғанда розеткадан ажырату.'],
+   ppe:{req:['eyes','cap'],forb:['gloves']},
+   items:[['Бұрғыны ауыстырғанда розеткадан ажыратпау',false,'Кездейсоқ қосылып кетуі мүмкін.'],['Дайындаманы қысқышпен бекіту',true,'Дайындама айналмайды.'],['Сымы жарылған бұрғыны қолдану',false,'Ток соғу қаупі бар.'],['Бұрғылауды төмен жылдамдықпен бастау',true,'Бұрғы тайып кетпейді.']],
+   sit:{q:'Бұрғы дайындамаға кептеліп, құралды қолыңнан бұрып жіберді. Не істейсің?',opts:[['Түймені босатып, құралды тоқтатамын',true],['Түймені басып тұрып, күшпен бұраймын',false],['Бұрғыны қолмен тартамын',false]],why:'Түймені босатсаң, қозғалтқыш бірден тоқтайды.'} },
+ { id:'screw', cat:'power', kk:'Электр бұрауыш', ru:'Шуруповёрт', use:'Бұрандаларды бұрап кіргізеді және шығарады.', danger:'Бита тайып кетіп, қолды жарақаттайды; бұранда ұшып кетуі мүмкін.',
+   rules:['Бұрандаға сәйкес битаны таңдау.','Бұрауды төмен айналыммен бастау.','Бита ауыстырарда құралды құлыптау немесе батареяны шешу.','Бағытты (реверс) тек құрал тоқтағанда ауыстыру.'],
+   ppe:{req:['eyes'],forb:[]},
+   items:[['Бита ауыстырарда батареяны шешу',true,'Кездейсоқ қосылмайды.'],['Бұранданы саусақпен ұстап, жоғары жылдамдықпен бұрау',false,'Бита тайып, саусаққа тиеді.'],['Өлшемі сәйкес емес битамен бұрау',false,'Бита тайып, бұранда басы бүлінеді.'],['Реверсті құрал тоқтаған кезде ғана ауыстыру',true,'Механизм бұзылмайды.']],
+   sit:{q:'Бита бұранданың басынан тайып кете береді. Не істейсің?',opts:[['Тоқтап, өлшемі сәйкес битаны қоямын',true],['Қаттырақ басып, жылдамдықты қосамын',false],['Бұранданы саусақпен ұстаймын',false]],why:'Тайғанның себебі — бита сәйкес емес немесе тозған.'} },
+ { id:'sewing', cat:'sew', kk:'Тігін машинасы', ru:'Швейная машина', use:'Матаны жіппен біріктіріп тігеді.', danger:'Ине саусақты тесіп кетуі мүмкін; шаш пен киім механизмге ілінеді.',
+   rules:['Саусақтарды ине астынан алыс ұстау.','Жіп өткізгенде, ине ауыстырғанда машинаны сөндіру.','Маховикті тек өзіңе қарай бұрау.','Тігер алдында түйреуіштерді алып тастау.'],
+   ppe:{req:['cap'],forb:[]},
+   items:[['Машина жұмыс істеп тұрғанда жіпті инеге өткізу',false,'Ине саусақты тесіп кетеді.'],['Ине ауыстырарда машинаны розеткадан ажырату',true,'Кездейсоқ іске қосылмайды.'],['Матаны ине астына саусақпен итеру',false,'Саусақ ине астына түседі.'],['Тігер алдында түйреуіштерді алу',true,'Ине түйреуішке тиіп сынбайды.']],
+   sit:{q:'Тігіп отырғанда ине сынып кетті. Не істейсің?',opts:[['Машинаны тоқтатып, ажыратып, сынықтарды жинап, мұғалімге көрсетемін',true],['Сынықты қалдырып, тігуді жалғастырамын',false],['Сынған инені аузыма қысып тұрамын',false]],why:'Сынған ине сынықтары жоғалмауы керек — олар жарақат әкеледі.'} },
+ { id:'needle', cat:'sew', kk:'Ине', ru:'Игла', use:'Қолмен тігуге, кестелеуге арналған.', danger:'Үшкір ұшы саусақты тесіп алады; жоғалған ине басқаларға қауіпті.',
+   rules:['Инені тек ине жастықшасында (инедәнде) сақтау.','Инені аузыңа салмау, киімге қадамау.','Тіккенде оймақ кию.','Сынған инені мұғалімге тапсыру.'],
+   ppe:{req:['thimble'],forb:[]},
+   items:[['Инені аузыңа қысып ұстау',false,'Жұтып қою немесе тесіп алу қаупі.'],['Инені ине жастықшасына қадау',true,'Ине жоғалмайды.'],['Инені киімге қадап қою',false,'Ұмытып кетіп, тесіп аласың.'],['Тіккенде оймақ кию',true,'Саусақ қорғалады.']],
+   sit:{q:'Ине еденге түсіп кетті. Не істейсің?',opts:[['Тапқанша іздеймін, магнитпен жинаймын',true],['Кейін табылар деп қалдырамын',false],['Аяқпен сипап іздеймін',false]],why:'Еденде қалған ине басқа біреудің аяғына кіріп кетуі мүмкін.'} },
+ { id:'scissors', cat:'hand', kk:'Қайшы', ru:'Ножницы', use:'Матаны, қағазды, жіпті кеседі.', danger:'Өткір жүздер мен ұшы саусақты кесуі, тесуі мүмкін.',
+   rules:['Қайшыны жабық күйде, сақинасын алға беріп ұсыну.','Ашық қайшыны үстелде қалдырмау.','Кескенде саусақты жүзден алыс ұстау.','Жүріп келе жатып кеспеу, қолда сілтемеу.'],
+   ppe:{req:[],forb:[]},
+   items:[['Қайшыны жабық күйде, сақинасын алға беріп ұсыну',true,'Алушы ұшына тимейді.'],['Қайшыны ұшын алға қаратып ұсыну',false,'Ұшы адамға тиеді.'],['Ашық қайшыны үстелде қалдыру',false,'Біреу қолын кесіп алуы мүмкін.'],['Кескенде саусақты жүзден алыс ұстау',true,'Саусақ кесілмейді.']],
+   sit:{q:'Досың саған қайшыны беруді сұрады. Қалай бересің?',opts:[['Жабық күйде, сақинасын оған қаратып беремін',true],['Үстел арқылы лақтырып жіберемін',false],['Ашық күйде ұшын оған қаратып беремін',false]],why:'Сақинасын ұсынсаң, досың өткір ұшына тимейді.'} },
+ { id:'press', cat:'machine', kk:'Бұрғылау білдегі', ru:'Сверлильный станок', use:'Дайындамада дәл, тік тесік бұрғылайды.', danger:'Айналатын бұрғы мен шпиндель шашты, қолғапты орап алады; дайындама айнала бастайды.',
+   rules:['Дайындаманы машина тискісіне бекіту, қолмен ұстамау.','Патрон кілтін алғаннан кейін ғана қосу.','Жоңқаны щеткамен, білдек тоқтаған соң тазалау.','Шпиндель толық тоқтамайынша қол тигізбеу.'],
+   ppe:{req:['eyes','apron','cap'],forb:['gloves']},
+   items:[['Кішкентай дайындаманы қолмен ұстап бұрғылау',false,'Дайындама айналып, қолды жарақаттайды.'],['Дайындаманы машина тискісіне бекіту',true,'Бөлшек қозғалмайды.'],['Қолғаппен жұмыс істеу',false,'Қолғап бұрғыға оралады.'],['Патрон кілтін алғаннан кейін қосу',true,'Кілт ұшып кетпейді.']],
+   sit:{q:'Дайындама тискіден шығып, бұрғымен бірге айнала бастады. Не істейсің?',opts:[['Апаттық тоқтату батырмасын басамын, қолмен ұстамаймын',true],['Дайындаманы қолыммен ұстап тоқтатамын',false],['Тискіні бұрап бекітемін',false]],why:'Айналып тұрған бөлшекті ұстауға болмайды — алдымен білдекті тоқтату.'} },
+ { id:'laser', cat:'machine', kk:'Лазерлік кесу білдегі', ru:'Лазерный станок', use:'Лазер сәулесімен фанераны, картонды, акрилді кеседі және ою салады.', danger:'Лазер көзге зиян; материал жанып кетуі мүмкін; кейбір пластиктер улы газ шығарады.',
+   rules:['Кесу кезінде қақпақты ашпау — ол көзді сәуледен қорғайды.','Сорғыш желдеткішті қосу.','Тек рұқсат етілген материалды кесу (ПВХ-ға болмайды).','Білдекті кесу аяқталғанша қараусыз қалдырмау.'],
+   ppe:{req:[],forb:[]}, ppeNote:'Лазерлік білдекте басты қорғаныс — жабық қақпақ пен желдеткіш. Жұмысты тек мұғалім іске қосады.',
+   items:[['Кесу кезінде қақпақты ашып қарау',false,'Сәуле көзге зиян.'],['Сорғыш желдеткішті қосу',true,'Түтін мен газ шығарылады.'],['ПВХ (поливинилхлорид) пластикті кесу',false,'Улы газ бөлінеді.'],['Кесуді соңына дейін бақылау',true,'Жалын шықса, бірден байқайсың.']],
+   sit:{q:'Кесу кезінде материалдан жалын шықты. Не істейсің?',opts:[['Білдекті тоқтатамын, қақпақты ашпаймын, мұғалімге хабарлаймын',true],['Қақпақты ашып, үрлеп сөндіремін',false],['Кесу біткенше күтемін',false]],why:'Қақпақты ашсаң, жалынға ауа кіріп, күшейеді.'} },
+ { id:'glue', cat:'power', kk:'Ыстық желім тапаншасы (терможелім тапаншасы)', ru:'Горячий клеевой пистолет', use:'Ыстық балқытылған желіммен бөлшектерді жабыстырады.', danger:'Ұшы мен ыстық желім терінің күйігін тудырады; сымы ыстық бетке тиіп балқиды.',
+   rules:['Тапаншаны тек тұғырына тік қою.','Ұшына және ыстық желімге қол тигізбеу.','Жылуға төзімді төсеніштің үстінде жұмыс істеу.','Жұмыс біткенде розеткадан ажырату.'],
+   ppe:{req:[],forb:[]}, ppeNote:'Жылуға төзімді төсеніш пен тұғыр қолданылады. Қажет болса, мұғалім қолғап беруі мүмкін.',
+   items:[['Тапаншаны бүйірімен үстелге жатқызу',false,'Ыстық ұшы үстелді, сымды күйдіреді.'],['Тапаншаны тұғырына тік қою',true,'Ыстық ұшы ешнәрсеге тимейді.'],['Ыстық желімді саусақпен тегістеу',false,'Терінің күйігі.'],['Жұмыс біткен соң розеткадан ажырату',true,'Қызып, өрт шығармайды.']],
+   sit:{q:'Ыстық желім қолыңа тамып кетті. Не істейсің?',opts:[['Күйген жерді суық сумен 10–15 минут салқындатып, мұғалімге айтамын',true],['Желімді бірден жұлып аламын',false],['Майлап, елемеймін',false]],why:'Суық су күйікті тереңдетпейді; жұлсаң тері зақымданады.'} },
+];
+const CAT = { hand:'Қол құралы', power:'Электр құралы', machine:'Білдек', sew:'Тігін' };
+
+// ---------- Хранилище ----------
+const KEY = 'qauipsizdik:v1';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { done:{}, exams:[] }; } catch (e) { return { done:{}, exams:[] }; } };
+const save = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} };
+let DB = load();
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
+const pts = e => (e === 0 ? 2 : e === 1 ? 1 : 0);
+const $ = s => document.querySelector(s);
+
+// ---------- Главная ----------
+let filter = 'all';
+function renderGrid() {
+  const g = $('#grid');
+  g.innerHTML = TOOLS.filter(t => filter === 'all' || t.cat === filter).map(t => {
+    const d = DB.done[t.id]; let b = '';
+    if (d) { const r = d.score / d.max; b = `<span class="badge ${r >= .8 ? '' : r >= .5 ? 'mid' : 'low'}">${d.score}/${d.max}</span>`; }
+    return `<button class="tool" type="button" data-id="${t.id}">${b}<span class="ico">${ICON[t.id]}</span><b>${t.kk}</b><small>${t.ru}</small><span class="lvl">${CAT[t.cat]}</span></button>`;
+  }).join('');
+  g.querySelectorAll('.tool').forEach(b => b.addEventListener('click', () => openTool(b.dataset.id)));
+  const n = Object.keys(DB.done).length;
+  $('#progTxt').textContent = `${n} / ${TOOLS.length} құрал`;
+  $('#progBar').style.width = (n / TOOLS.length * 100) + '%';
+  const ex = DB.exams.slice(0, 3).map(e => `${e.score}/10`).join(' · ');
+  $('#examHist').textContent = ex ? 'Соңғы тесттер: ' + ex : '';
+}
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+  filter = c.dataset.f; document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); renderGrid();
+}));
+
+// ---------- Окно ----------
+const sim = $('#sim'), body = $('#body');
+let lastFocus = null;
+function showWin(ico, title, sub) {
+  $('#winIco').innerHTML = ico; $('#winTitle').textContent = title; $('#winSub').textContent = sub;
+  lastFocus = document.activeElement; sim.hidden = false; document.body.style.overflow = 'hidden'; $('#close').focus();
+}
+function closeWin() { sim.hidden = true; document.body.style.overflow = ''; renderGrid(); lastFocus && lastFocus.focus(); }
+$('#close').addEventListener('click', closeWin);
+sim.addEventListener('click', e => { if (e.target === sim) closeWin(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !sim.hidden) closeWin(); });
+function stepsBar(names, cur) { $('#steps').innerHTML = names.map((n, i) => `<span class="${i < cur ? 'done' : i === cur ? 'on' : ''}">${i + 1}. ${n}</span>`).join(''); }
+const top0 = () => { $('.win').scrollTop = 0; };
+
+// ---------- Прохождение одного устройства ----------
+let T, R;
+function openTool(id) {
+  T = TOOLS.find(t => t.id === id);
+  R = { stage: 0, ppeErr: 0, sortErr: 0, sitTry: 0, hasPpe: T.ppe.req.length + T.ppe.forb.length > 0 };
+  showWin(ICON[T.id], T.kk, T.ru);
+  render();
+}
+const STAGES = ['Танысу', 'ЖҚҚ', 'Қауіпсіз / қауіпті', 'Жағдаят', 'Нәтиже'];
+function render() {
+  stepsBar(STAGES, R.stage); top0();
+  if (R.stage === 0) {
+    body.innerHTML = `<div class="info"><div class="big">${ICON[T.id]}</div><div><h4>${T.kk}</h4><p class="lead"><b>Не үшін қажет:</b> ${T.use}</p></div></div>
+      <p class="danger">${WARN}<span>Негізгі қауіп: ${T.danger}</span></p>
+      <h4>Қауіпсіздік ережелері</h4><ol class="rules">${T.rules.map(r => `<li>${r}</li>`).join('')}</ol>
+      <button class="btn y" type="button" id="next">Ережелерді оқыдым →</button>`;
+    $('#next').addEventListener('click', () => { R.stage = 1; render(); });
+  } else if (R.stage === 1) {
+    if (!R.hasPpe) {
+      body.innerHTML = `<h4>Жеке қорғаныс құралдары</h4><p class="fb info">${T.ppeNote || 'Бұл құралға арнайы жеке қорғаныс құралы міндетті емес. Ең бастысы — ережелерді сақтау.'}</p><button class="btn y" type="button" id="next">Келесі →</button>`;
+      $('#next').addEventListener('click', () => { R.stage = 2; render(); }); return;
+    }
+    const sel = new Set();
+    body.innerHTML = `<h4>Жұмысқа дайындал: не киесің?</h4><p class="lead">Осы құралмен жұмыс істеу үшін қажет қорғаныс құралдарын таңдаңыз. Артық немесе қауіпті затты таңдамаңыз.</p>
+      <div class="ppe">${PPE.map(p => `<button type="button" data-p="${p.id}" aria-pressed="false">${PPE_ICON[p.id]}${p.name}</button>`).join('')}</div>
+      <div id="fb"></div><button class="btn y" type="button" id="chk">Тексеру</button>`;
+    body.querySelectorAll('.ppe button').forEach(b => b.addEventListener('click', () => {
+      if (R.ppeDone) return; const id = b.dataset.p; sel.has(id) ? sel.delete(id) : sel.add(id); b.setAttribute('aria-pressed', sel.has(id));
+    }));
+    $('#chk').addEventListener('click', () => {
+      if (R.ppeDone) { R.stage = 2; render(); return; }
+      const miss = T.ppe.req.filter(x => !sel.has(x)), forb = T.ppe.forb.filter(x => sel.has(x));
+      const err = miss.length + forb.length;
+      if (err && !R.ppeRetry) {
+        R.ppeErr += err; R.ppeRetry = true;
+        const msg = [...miss.map(m => `Ұмытып кеттің: <b>${PPE.find(p => p.id === m).name}</b>.`), ...forb.map(f => `<b>${PPE.find(p => p.id === f).name}</b> — ${PPE_WHY.gloves_forb}`)].join(' ');
+        $('#fb').innerHTML = `<p class="fb err">${msg} Түзетіп, қайта тексеріңіз.</p>`; body.querySelector('.ppe').classList.add('flash-bad'); return;
+      }
+      if (err) R.ppeErr += err;
+      R.ppeDone = true;
+      body.querySelectorAll('.ppe button').forEach(b => { const id = b.dataset.p; if (T.ppe.req.includes(id)) b.classList.add('ok'); else if (T.ppe.forb.includes(id)) b.classList.add('bad'); });
+      const why = [...T.ppe.req.map(id => `<b>${PPE.find(p => p.id === id).name}</b> — ${PPE_WHY[id]}`), ...T.ppe.forb.map(() => `<b>Қолғап</b> — ${PPE_WHY.gloves_forb}`)].join('<br>');
+      $('#fb').innerHTML = `<p class="fb ${err ? 'info' : 'ok'}">${err ? 'Дұрыс жиынтық жасылмен белгіленді.' : 'Дұрыс! Жұмысқа дайынсың.'}<br>${why}</p>`;
+      $('#chk').textContent = 'Келесі →';
+    });
+  } else if (R.stage === 2) {
+    const items = R.items || (R.items = shuffle(T.items));
+    const ans = {};
+    body.innerHTML = `<h4>Қай әрекет қауіпсіз, қайсысы қауіпті?</h4><p class="lead">Әр әрекетке белгі қойып, «Тексеру» батырмасын басыңыз.</p>
+      <div class="sort">${items.map((it, i) => `<div class="st" data-i="${i}"><p>${it[0]}</p><div class="row"><button type="button" data-v="1">✓ Қауіпсіз</button><button type="button" data-v="0">✗ Қауіпті</button></div></div>`).join('')}</div>
+      <div id="fb"></div><button class="btn y" type="button" id="chk">Тексеру</button>`;
+    body.querySelectorAll('.st').forEach(st => st.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      if (R.sortDone) return; const i = st.dataset.i; ans[i] = b.dataset.v === '1';
+      st.querySelectorAll('button').forEach(x => x.className = ''); b.className = ans[i] ? 'sel-safe' : 'sel-bad';
+    })));
+    $('#chk').addEventListener('click', () => {
+      if (R.sortDone) { R.stage = 3; render(); return; }
+      if (Object.keys(ans).length < items.length) { $('#fb').innerHTML = '<p class="fb info">Барлық әрекетке белгі қойыңыз.</p>'; return; }
+      let err = 0;
+      body.querySelectorAll('.st').forEach(st => {
+        const it = items[st.dataset.i], ok = ans[st.dataset.i] === it[1]; if (!ok) err++;
+        st.classList.add(ok ? 'right' : 'wrong');
+        st.insertAdjacentHTML('beforeend', `<p class="why">${ok ? '✓ Дұрыс.' : `✗ Бұл әрекет — ${it[1] ? 'қауіпсіз' : 'қауіпті'}.`} ${it[2]}</p>`);
+      });
+      R.sortErr = err; R.sortDone = true;
+      $('#fb').innerHTML = `<p class="fb ${err ? 'err' : 'ok'}">${err ? `Қате саны: ${err}. Түсіндірмелерді оқыңыз.` : 'Барлығы дұрыс!'}</p>`;
+      $('#chk').textContent = 'Келесі →';
+    });
+  } else if (R.stage === 3) {
+    const opts = R.sitOpts || (R.sitOpts = shuffle(T.sit.opts));
+    body.innerHTML = `<h4>Жағдаяттық тапсырма</h4><div class="scene"><span class="warn">${WARN}</span><b>${T.sit.q}</b></div>
+      <div class="opts">${opts.map((o, i) => `<button class="opt" type="button" data-i="${i}">${o[0]}</button>`).join('')}</div><div id="fb"></div>`;
+    body.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+      if (R.sitDone) return; R.sitTry++;
+      const o = opts[b.dataset.i];
+      if (!o[1]) { b.classList.add('bad'); $('#fb').innerHTML = '<p class="fb err">Бұл қауіпті шешім. Тағы ойланыңыз.</p>'; return; }
+      b.classList.add('good'); R.sitDone = true;
+      $('#fb').innerHTML = `<p class="fb ok">Дұрыс! ${T.sit.why}</p><button class="btn y" type="button" id="next">Нәтижені көру →</button>`;
+      $('#next').addEventListener('click', () => { R.stage = 4; render(); });
+    }));
+  } else {
+    const d = [];
+    if (R.hasPpe) d.push(['ЖҚҚ дұрыс таңдау', pts(R.ppeErr)]);
+    d.push(['Қауіпті әрекетті анықтау', pts(R.sortErr)], ['Жағдаятта дұрыс шешім', pts(R.sitTry - 1)]);
+    const score = d.reduce((a, x) => a + x[1], 0), max = d.length * 2, r = score / max;
+    const prev = DB.done[T.id];
+    if (!prev || score >= prev.score) DB.done[T.id] = { score, max, at: new Date().toISOString() };
+    save(DB);
+    const next = TOOLS[(TOOLS.indexOf(T) + 1) % TOOLS.length];
+    body.innerHTML = `<div class="score"><strong>${score}/${max}</strong><span>${r >= .8 ? 'Жоғары деңгей — құралмен жұмысқа дайынсың' : r >= .5 ? 'Орта деңгей — ережелерді қайталаңыз' : 'Ережелерді қайта оқып, тағы өтіңіз'}</span></div>
+      <ul class="desc">${d.map(x => `<li><span>${x[0]}</span><b>${x[1]}/2</b></li>`).join('')}</ul>
+      <h4>Есте сақта</h4><ol class="rules">${T.rules.map(x => `<li>${x}</li>`).join('')}</ol>
+      <div class="row"><button class="btn y" type="button" id="nx">Келесі құрал: ${next.kk} →</button><button class="btn ghost" type="button" id="again">Қайта өту</button></div>`;
+    $('#nx').addEventListener('click', () => openTool(next.id));
+    $('#again').addEventListener('click', () => openTool(T.id));
+  }
+}
+
+// ---------- Итоговый тест ----------
+let E;
+function startExam() {
+  const st = shuffle(TOOLS).slice(0, 6).map(t => { const it = t.items[Math.floor(Math.random() * t.items.length)]; return { kind: 'st', t, it }; });
+  const si = shuffle(TOOLS.filter(t => !st.slice(0, 2).some(x => x.t === t))).slice(0, 4).map(t => ({ kind: 'sit', t, opts: shuffle(t.sit.opts) }));
+  E = { qs: shuffle([...st, ...si]), i: 0, score: 0 };
+  showWin(WARN, 'Қорытынды тест', '10 сұрақ · әр дұрыс жауап — 1 ұпай');
+  renderExam();
+}
+function renderExam() {
+  stepsBar(['Тест', 'Нәтиже'], E.i < E.qs.length ? 0 : 1); top0();
+  if (E.i >= E.qs.length) {
+    DB.exams.unshift({ score: E.score, at: new Date().toISOString() }); DB.exams = DB.exams.slice(0, 10); save(DB);
+    body.innerHTML = `<div class="score"><strong>${E.score}/10</strong><span>${E.score >= 8 ? 'Жоғары деңгей' : E.score >= 5 ? 'Орта деңгей' : 'Ережелерді қайталау қажет'}</span></div>
+      <p class="lead">Қате жіберген құралдарды қайта өтіп шығыңыз.</p>
+      <div class="row"><button class="btn y" type="button" id="re">Тестті қайталау</button><button class="btn ghost" type="button" id="cl">Құралдарға оралу</button></div>`;
+    $('#re').addEventListener('click', startExam); $('#cl').addEventListener('click', closeWin); return;
+  }
+  const q = E.qs[E.i], n = `<p class="qn">${E.i + 1}-сұрақ / 10 · ${q.t.kk}</p>`;
+  const done = (ok, why) => {
+    if (ok) E.score++;
+    $('#fb').innerHTML = `<p class="fb ${ok ? 'ok' : 'err'}">${ok ? 'Дұрыс!' : 'Қате.'} ${why}</p><button class="btn y" type="button" id="nq">${E.i + 1 < E.qs.length ? 'Келесі сұрақ →' : 'Нәтиже →'}</button>`;
+    $('#nq').addEventListener('click', () => { E.i++; renderExam(); });
+  };
+  if (q.kind === 'st') {
+    body.innerHTML = `${n}<h4>Бұл әрекет қауіпсіз бе?</h4><div class="scene"><span class="warn">${ICON[q.t.id]}</span><b>${q.it[0]}</b></div>
+      <div class="opts"><button class="opt" type="button" data-v="1">✓ Қауіпсіз</button><button class="opt" type="button" data-v="0">✗ Қауіпті</button></div><div id="fb"></div>`;
+    let used = false;
+    body.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+      if (used) return; used = true; const ok = (b.dataset.v === '1') === q.it[1];
+      b.classList.add(ok ? 'good' : 'bad'); done(ok, `Бұл әрекет — ${q.it[1] ? 'қауіпсіз' : 'қауіпті'}. ${q.it[2]}`);
+    }));
+  } else {
+    body.innerHTML = `${n}<h4>Не істейсің?</h4><div class="scene"><span class="warn">${ICON[q.t.id]}</span><b>${q.t.sit.q}</b></div>
+      <div class="opts">${q.opts.map((o, i) => `<button class="opt" type="button" data-i="${i}">${o[0]}</button>`).join('')}</div><div id="fb"></div>`;
+    let used = false;
+    body.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+      if (used) return; used = true; const ok = q.opts[b.dataset.i][1];
+      b.classList.add(ok ? 'good' : 'bad');
+      if (!ok) body.querySelectorAll('.opt').forEach(x => { if (q.opts[x.dataset.i][1]) x.classList.add('good'); });
+      done(ok, q.t.sit.why);
+    }));
+  }
+}
+$('#examBtn').addEventListener('click', startExam);
+$('#examBtn2').addEventListener('click', startExam);
+
+renderGrid();
+</script>
+</body>
+</html>
