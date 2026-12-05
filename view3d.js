@@ -218,12 +218,12 @@ function init() {
       gloves: grp(), thimble: grp(),
     };
     head.add(ppe.eyes, ppe.cap); body.add(ppe.apron); ppe.apron.position.y = 1.55;
-    arms.forEach(a => { const gl = sph(0.072, M.paintY, 0, -0.3, 0); ppe.gloves.add(gl); a.fore.add(gl); });
-    const th = cyl(0.02, 0.025, 0.04, M.grey, 0.03, -0.35, 0.03); arms[1].fore.add(th); ppe.thimble.add(th);
-    Object.values(ppe).forEach(p => (p.visible = false));
-    ppe.gloves.children.forEach(c => (c.visible = false)); ppe.thimble.children.forEach(c => (c.visible = false));
+    // Перчатки и напёрсток крепятся к предплечьям, поэтому храним их в отдельных списках (у объекта один родитель)
+    const gloveMeshes = arms.map(a => { const gl = sph(0.072, M.paintY, 0, -0.3, 0); a.fore.add(gl); return gl; });
+    const th = cyl(0.02, 0.025, 0.04, M.grey, 0.03, -0.35, 0.03); arms[1].fore.add(th);
     const wear = list => { ppe.eyes.visible = list.includes('eyes'); ppe.apron.visible = list.includes('apron'); ppe.cap.visible = list.includes('cap'); tail.visible = !list.includes('cap');
-      ppe.gloves.children.forEach(c => (c.visible = list.includes('gloves'))); ppe.thimble.children.forEach(c => (c.visible = list.includes('thimble'))); };
+      gloveMeshes.forEach(c => (c.visible = list.includes('gloves'))); th.visible = list.includes('thimble'); };
+    wear([]);
     return { g, body, head, arms, wear, hands: arms.map(a => a.hand) };
   }
 
